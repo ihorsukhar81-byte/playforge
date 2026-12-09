@@ -1,0 +1,118 @@
+<!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayForge — Браузерні ігри, Хмарний геймінг та ПК-гайди</title>
+  <meta name="description" content="PlayForge — 70 безкоштовних браузерних онлайн-ігор, каталог хмарного геймінгу (GeForce NOW, Boosteroid, Xbox Cloud) та детальні ПК-гайди." />
+  <meta property="og:title" content="PlayForge — Ігровий портал, Хмарні ігри та Каталог гайдів" />
+  <meta property="og:description" content="Грай у 70 браузерних ігор (включно з Counter-Strike 3D) або запускай хіти у хмарі в 1 клік." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#030712" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<!-- ... existing code ... -->
+              <!-- Owner Admin Control Panel (Visible only to Owner) -->
+              <div id="owner-admin-panel" class="hidden bg-amber-500/10 border border-amber-500/35 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">👑 Панель власника (SHA-256)</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="exportBackupConfig()" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 text-cyan-300 font-bold text-xs">
+                      💾 Бекап JSON
+                    </button>
+                    <button type="button" onclick="closeAuthModal(); openAddModal();" class="px-2.5 py-1 rounded-lg bg-amber-500 text-gray-950 font-bold text-xs">
+                      + Додати гру
+                    </button>
+                  </div>
+                </div>
+                <div class="text-xs text-gray-300 space-y-1">
+<!-- ... existing code ... -->
+    function openPcGame(gameId, initialTab = 'cloud', preferredService = null) {
+      const game = gamesData.find(g => g.id === gameId && g.type === 'pc') || gamesData.find(g => g.id === gameId);
+      if (!game) return;
+      activePcGameId = game.id;
+      trackGameLaunch(game.id);
+      updateSeoRouteForGame(game);
+
+      safeSetText('pm-icon', game.icon || '🎮');
+      safeSetText('pm-title', game.title[currentLang] || game.title.ua);
+      safeSetText('pm-genre', `${game.genre || 'Action'} • ${game.year || '2026'}`);
+
+      const services = Array.isArray(game.cloudServices) && game.cloudServices.length
+        ? game.cloudServices
+        : ['GeForce NOW', 'Boosteroid', 'Xbox Cloud'];
+
+      if (preferredService && services.includes(preferredService)) {
+        activeCloudService = preferredService;
+      } else if (!services.includes(activeCloudService)) {
+        activeCloudService = services[0];
+      }
+
+      const modal = document.getElementById('pc-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      if (typeof setPcModalTab === 'function') {
+        setPcModalTab(initialTab || 'cloud');
+      }
+      if (typeof renderPcComments === 'function') {
+        renderPcComments();
+      }
+    }
+
+    function closePcModal() {
+      const modal = document.getElementById('pc-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      activePcGameId = null;
+      updateSeoRouteForGame(null);
+    }
+<!-- ... existing code ... -->
+    function openBrowserGame(gameId) {
+      const game = gamesData.find(g => g.id === gameId && g.type === 'online') || gamesData.find(g => g.id === gameId);
+      if (!game) return;
+      if (game.type !== 'online') {
+        openPcGame(game.id, 'cloud');
+        return;
+      }
+      activeBrowserGameId = game.id;
+      trackGameLaunch(game.id);
+      updateSeoRouteForGame(game);
+      currentEngine = game.engine || 'shooter';
+      currentScore = 0;
+      safeSetText('bm-title', game.title[currentLang] || game.title.ua);
+      safeSetText('bm-score', '0');
+      const modal = document.getElementById('browser-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      startBrowserEngine(currentEngine);
+    }
+<!-- ... existing code ... -->
+    function exportBackupConfig() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        affiliates: affiliateStore,
+        analytics: analyticsStore,
+        comments: commentsStore,
+        leaderboard: leaderboardData,
+        customGames: gamesData.filter(g => String(g.id).startsWith('custom-'))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'playforge-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('💾 Файл playforge-backup.json завантажено!', 'cyan');
+    }
+
+    async function syncSharedDatabase() {
+<!-- ... existing code ... -->
